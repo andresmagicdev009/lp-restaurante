@@ -40,10 +40,23 @@ app.use(cors({
 }));
 app.use(express.json());
 
+/* La raiz no sirve nada: sin esta ruta, un health check contra `/` recibe un
+   404 y puede interpretarse como servicio caido. */
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok', uptime: process.uptime() });
+});
+
 // ── Static file serving for uploaded images ──
-const uploadsDir = path.resolve(__dirname, '../../uploads/menu');
+/* La raiz de subidas es configurable porque en un PaaS el disco del contenedor
+   se borra en cada despliegue: hay que apuntarla al volumen persistente
+   (UPLOADS_DIR=/data/uploads, por ejemplo). Sin la variable se mantiene el
+   comportamiento de siempre, relativo al build. */
+const uploadsRoot = process.env.UPLOADS_DIR
+  ? path.resolve(process.env.UPLOADS_DIR)
+  : path.resolve(__dirname, '../../uploads');
+const uploadsDir = path.join(uploadsRoot, 'menu');
 fs.mkdirSync(uploadsDir, { recursive: true });
-app.use('/uploads', express.static(path.resolve(__dirname, '../../uploads')));
+app.use('/uploads', express.static(uploadsRoot));
 
 // ── Multer config ──
 const storage = multer.diskStorage({

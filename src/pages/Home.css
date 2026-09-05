@@ -1,0 +1,19 @@
+body {
+  background-color: #fdfbf4; /* bg-crema */
+  color: #5c4d46; /* text-marron-profundo */
+  font-family: var(--font-cormorant);
+  overflow-x: hidden;
+}
+
+/* ── Noise texture overlay (muy elegante para sensación de papel antiguo) ── */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -200%;
+  background-image: none;
+  animation: noise-pan 8s steps(10) infinite;
+  will-change: transform;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0.3;
+}

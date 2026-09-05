@@ -3,7 +3,6 @@ import { Send, ChevronDown, Bot } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import type { Message } from '@/types/chatBot';
 import type { Translator } from '@/types/chatBot';
-import { OPT_RESERVAS } from '@/lib/chatBotResponses';
 
 // ── Brand icons ───────────────────────────────────────────────────────────────
 const FlameIcon = ({ className = '' }: { className?: string }) => (
@@ -64,9 +63,11 @@ interface BubbleStyleProps {
 }
 
 interface ChatBotWindowProps extends BubbleStyleProps {
-  chatRef: React.RefObject<HTMLDivElement>;
-  chatBodyRef: React.RefObject<HTMLDivElement>;
-  inputRef: React.RefObject<HTMLInputElement>;
+  /* Mismo motivo que en useChatBot: `useRef<T>(null)` produce
+     RefObject<T | null> desde React 19. */
+  chatRef: React.RefObject<HTMLDivElement | null>;
+  chatBodyRef: React.RefObject<HTMLDivElement | null>;
+  inputRef: React.RefObject<HTMLInputElement | null>;
   messages: Message[];
   input: string;
   isTyping: boolean;

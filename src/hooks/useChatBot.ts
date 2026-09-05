@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { getBotResponse, MAIN_OPTIONS, OPT_RESERVAS } from '@/lib/chatBotResponses';
+import { getBotResponse, MAIN_OPTIONS } from '@/lib/chatBotResponses';
 import type { Message, ReservationStep, ReservationData } from '@/types/chatBot';
 
 interface UseChatBotOptions {
@@ -20,9 +20,11 @@ export interface UseChatBotReturn {
   setInput: (val: string) => void;
   isTyping: boolean;
   lang: string;
-  chatRef: React.RefObject<HTMLDivElement>;
-  inputRef: React.RefObject<HTMLInputElement>;
-  chatBodyRef: React.RefObject<HTMLDivElement>;
+  /* `useRef<T>(null)` devuelve RefObject<T | null> desde React 19: el tipo
+     tiene que admitir el null, o el objeto que retorna el hook no encaja. */
+  chatRef: React.RefObject<HTMLDivElement | null>;
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  chatBodyRef: React.RefObject<HTMLDivElement | null>;
   sendMessage: (text: string) => void;
   handleKeyDown: (e: React.KeyboardEvent) => void;
   t: (key: string, params?: Record<string, string | number>) => string;
@@ -293,9 +295,6 @@ export function useChatBot({ controlledOpen, onOpenChange }: UseChatBotOptions =
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(input); }
   };
-
-  // Expose OPT_RESERVAS via sendMessage for the chip handler
-  void OPT_RESERVAS;
 
   return {
     isOpen, setIsOpen,

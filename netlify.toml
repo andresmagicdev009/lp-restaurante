@@ -1,0 +1,25 @@
+# Configuracion de despliegue en Netlify.
+#
+# Vivir en el repo y no en el panel tiene una ventaja: el dia que haya que
+# recrear el sitio, los ajustes vienen con el codigo.
+
+[build]
+  # El frontend no toca Prisma en ningun punto (solo lo usa src/backend), asi
+  # que aqui no hace falta `prisma generate`; el build queda mas corto.
+  command  = "npm run build"
+  publish  = "dist"
+
+# React Router resuelve las rutas en el navegador, pero el servidor no sabe que
+# /admin existe: sin esta regla, recargar ahi devuelve 404. El 200 es un
+# rewrite, no una redireccion — la URL se mantiene.
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
+
+# Los assets llevan hash en el nombre, asi que su contenido nunca cambia bajo
+# la misma URL y se pueden cachear indefinidamente.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

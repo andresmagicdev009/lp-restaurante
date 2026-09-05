@@ -8,7 +8,6 @@ import Lenis from 'lenis'
 import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
 import ButtonPreview from './pages/previews/ButtonPreview';
-import ChatBubbles from './components/ui/ChatBubbles';
 import ChatBubblesPreview from './pages/previews/ChatBubblesPreview';
 
 gsap.registerPlugin(ScrollTrigger)

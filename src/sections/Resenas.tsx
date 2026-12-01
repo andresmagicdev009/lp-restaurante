@@ -1,10 +1,11 @@
-import { useRef }      from "react"
+import { useEffect, useRef, useState } from "react"
 import { useLanguage } from "@/context/LanguageContext"
 import { useReveal }   from "@/hooks/useReveal"
 import { motion, useScroll, useTransform } from "motion/react"
 import { SectionHeader }  from "@/components/ui/SectionHeader"
 import { AnimatedCard }   from "@/components/ui/AnimatedCard"
 import { canAnimateReveal } from "@/lib/reveal"
+import { useParallaxEnabled } from "@/hooks/useParallaxEnabled"
 
 interface Testimonio {
   text:   string
@@ -13,7 +14,53 @@ interface Testimonio {
   source: string
 }
 
+/**
+ * Texto de la resena. En movil se corta a 6 lineas con "Leer mas"; el boton
+ * solo aparece si de verdad hay texto oculto (se mide scrollHeight frente a
+ * clientHeight), asi que una resena corta no muestra un enlace inutil.
+ * Desde md el texto va completo y el boton no existe.
+ */
+function ReviewText({ text, moreLabel, lessLabel }: { text: string; moreLabel: string; lessLabel: string }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+  const [expanded,  setExpanded]  = useState(false)
+  const [clampable, setClampable] = useState(false)
 
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const measure = () => {
+      if (expanded) return
+      setClampable(el.scrollHeight > el.clientHeight + 1)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [text, expanded])
+
+  return (
+    <div className="flex-1 mb-6 md:mb-10">
+      <p
+        ref={ref}
+        className={`text-lg md:text-xl lg:text-2xl xl:text-3xl leading-relaxed md:line-clamp-none ${expanded ? "" : "line-clamp-6"}`}
+        style={{ color: "#5C3A2E", opacity: 0.88 }}
+      >
+        {text}
+      </p>
+      {(clampable || expanded) && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className="md:hidden mt-2 -mb-2 py-2 text-xs uppercase tracking-[0.2em] font-cinzel underline underline-offset-4 cursor-pointer"
+          style={{ color: "#BA7517" }}
+        >
+          {expanded ? lessLabel : moreLabel}
+        </button>
+      )}
+    </div>
+  )
+}
 
 export default function Resenas() {
   const { t }           = useLanguage()
@@ -22,6 +69,7 @@ export default function Resenas() {
   const { scrollYProgress } = useScroll({ target: innerRef, offset: ["start end", "end start"] })
   const headerY = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"])
   const cardsY  = useTransform(scrollYProgress, [0, 1], ["-3%", "3%"])
+  const parallax = useParallaxEnabled()
 
   const TESTIMONIOS: Testimonio[] = [
     { text: t("resenas.item1.text"), autor: t("resenas.item1.author"), local: t("resenas.item1.place"), source: "Google" },
@@ -33,7 +81,7 @@ export default function Resenas() {
     <section
       ref={ref}
       id="resenas"
-      className={`min-h-screen pt-16 pb-24 reveal ${inView ? "reveal--visible" : ""}`}
+      className={`pt-14 pb-16 md:pt-16 md:pb-24 reveal ${inView ? "reveal--visible" : ""}`}
       style={{ background: "transparent" }}
       aria-label={t("resenas.aria.carousel")}
     >
@@ -41,8 +89,8 @@ export default function Resenas() {
 
         {/* HEADER */}
         <motion.div
-          className="mb-20"
-          style={{ y: headerY }}
+          className="mb-10 md:mb-20"
+          style={parallax ? { y: headerY } : undefined}
           initial={canAnimateReveal ? { opacity: 0, y: 28 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -61,10 +109,12 @@ export default function Resenas() {
         </motion.div>
 
         {/* DIVISOR */}
-        <div className="w-full h-px mb-16" style={{ backgroundColor: "rgba(61,31,31,0.15)" }} />
+        <div className="w-full h-px mb-8 md:mb-16" style={{ backgroundColor: "rgba(61,31,31,0.15)" }} />
 
         {/* CARDS */}
-        <motion.div style={{ y: cardsY }} className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {/* Tres columnas desde lg: a md (768) cada tarjeta quedaba de ~220px con
+            texto 2xl, demasiado estrecha para leer una resena. */}
+        <motion.div style={parallax ? { y: cardsY } : undefined} className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-8">
           {TESTIMONIOS.map((item, i) => (
             <AnimatedCard
               key={i}
@@ -89,15 +139,11 @@ export default function Resenas() {
               </div>
 
               {/* Texto reseña */}
-              <p
-                className="flex-1 text-lg md:text-2xl lg:text-3xl leading-relaxed mb-6 md:mb-10"
-                style={{
-                  color: "#5C3A2E",
-                  opacity: 0.88,
-                }}
-              >
-                {item.text}
-              </p>
+              <ReviewText
+                text={item.text}
+                moreLabel={t("resenas.read_more")}
+                lessLabel={t("resenas.read_less")}
+              />
 
               {/* Footer */}
               <div
@@ -109,7 +155,7 @@ export default function Resenas() {
                     {item.autor}
                   </p>
                   <p
-                    className="text-sm mt-1.5 uppercase tracking-[0.35em]"
+                    className="text-sm mt-1.5 uppercase tracking-[0.2em] md:tracking-[0.35em]"
                     style={{ color: "#BA7517" }}
                   >
                     {item.local}

@@ -9,6 +9,8 @@ const ChatBotPreview = () => {
 
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+        {/* Blinker solo la usan las previews: se carga aqui, no en index.html. */}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Blinker:wght@300;400;600;700&display=swap" precedence="default" />
       <ChatBot
         open={open}
         onOpenChange={setOpen}

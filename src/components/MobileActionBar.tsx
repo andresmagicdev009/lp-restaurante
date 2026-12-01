@@ -15,7 +15,7 @@ interface Props {
 /**
  * Barra fija inferior con las dos acciones de negocio: Reservar y Pedidos.
  *
- * Solo existe por debajo de 1024px (el CSS la oculta en desktop, donde el
+ * Solo existe por debajo de 1280px (el CSS la oculta en desktop, donde el
  * navbar ya muestra ambas). Queda en la zona del pulgar y respeta el
  * `safe-area-inset-bottom` del iPhone.
  *

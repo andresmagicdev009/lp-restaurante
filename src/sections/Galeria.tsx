@@ -79,7 +79,7 @@ function GalleryGrid({
   onOpen: (i: number) => void
 }) {
   return (
-    <div className="px-4 md:px-10 pb-12 md:pb-16">
+    <div className="px-4 md:px-10 pb-10 md:pb-16">
       {/* Contenedor calido: separa el mosaico del fondo oscuro de la seccion.
           Filete de 6px fijo y el mismo rounded-sm de las tarjetas, para que el
           marco lea como una pieza mas del mosaico y no como un panel aparte. */}
@@ -87,7 +87,11 @@ function GalleryGrid({
         className="rounded-sm p-1.5"
         style={{ backgroundColor: colors.ambar }}
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3" style={{ gap: "12px" }}>
+        {/* Mobile-first: 2 columnas desde la base. A una columna cada foto
+            4/5 ocupaba casi la pantalla entera; a dos se ven ~4 por pantalla.
+            `grid-flow-dense`: la foto `full` fuerza fila propia y, sin dense,
+            dejaba un hueco vacio en la fila anterior cuando quedaba impar. */}
+        <div className="grid grid-cols-2 md:grid-cols-3 grid-flow-dense gap-2 md:gap-3">
           {items.map((item, i) => {
             const { aspect, span } = SHAPE[item.size ?? "md"]
             const hasImage = Boolean(item.image)
@@ -119,20 +123,20 @@ function GalleryGrid({
                         ven siempre y solo se esconden tras el hover en equipos
                         que de verdad tienen puntero. */}
                     <div
-                      className="absolute inset-0 flex flex-col justify-end p-4 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity duration-300 rounded-sm"
+                      className="absolute inset-0 flex flex-col justify-end p-2.5 md:p-4 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity duration-300 rounded-sm"
                       style={{ background: `linear-gradient(to top, ${colors.cafe}E6 0%, transparent 70%)` }}
                     >
-                      <span className="text-3xs uppercase tracking-[0.4em] font-bold" style={{ color: colors.dorado }}>
+                      <span className="text-3xs uppercase tracking-[0.2em] md:tracking-[0.4em] font-bold" style={{ color: colors.dorado }}>
                         {item.label}
                       </span>
-                      <span className="text-sm font-playfair" style={{ color: colors.crema }}>
+                      <span className="text-xs md:text-sm font-playfair leading-snug" style={{ color: colors.crema }}>
                         {item.caption}
                       </span>
                     </div>
 
                     {/* Pista de "se puede ampliar": en movil es la unica señal
                         de que la foto abre el lightbox, asi que va visible. */}
-                    <div className="absolute top-3 right-3 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="absolute top-2 right-2 md:top-3 md:right-3 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity duration-300">
                       <Maximize2 size={16} className="text-white/70" />
                     </div>
                   </>
@@ -235,7 +239,7 @@ export default function Galeria() {
           central y las tabs se leen como control, que es donde el ojo busca un
           filtro. Mismo padding lateral que el grid: las tabs caen a plomo con
           el borde derecho del mosaico. En movil se apilan. */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pt-20 md:pt-28 pb-24 md:pb-32 px-4 md:px-10">
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pt-14 md:pt-28 pb-10 md:pb-32 px-4 md:px-10">
         {/* El eyebrow manda y el titulo acompaña: "GALERÍA" sube de cuerpo y va
             en dorado pleno, mientras el titulo crece pero pierde peso y baja a
             crema al 70%. Asi la jerarquia la marca el contraste, no el tamaño. */}
@@ -259,7 +263,7 @@ export default function Galeria() {
             onChange={handleTabChange}
             variant="plain"
             tone="dark"
-            gap="gap-10"
+            gap="gap-8 md:gap-10"
           />
         </div>
       </div>

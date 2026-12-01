@@ -53,7 +53,9 @@ export function SectionHeader({
           style={{ width: isCenter ? "2.5rem" : "2rem", backgroundColor: `${badgeColor}80` }}
         />
         <span
-          className={`text-xs uppercase tracking-[0.6em] font-bold ${badgeClassName}`}
+          /* Tracking fluido: con 0.6em fijo, antetitulos de dos palabras
+             ("Cinco generaciones") se partian en dos lineas en movil. */
+          className={`text-xs uppercase tracking-[0.3em] md:tracking-[0.6em] font-bold ${badgeClassName}`}
           style={{ color: badgeColor }}
         >
           {badge}

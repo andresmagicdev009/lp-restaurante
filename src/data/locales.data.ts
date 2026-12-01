@@ -1,5 +1,10 @@
 import type { LocalKey } from "@/types/restaurant"
 
+/** [apertura, cierre] en "HH:MM", hora de Quito. Cierre "24:00" = medianoche. */
+export type DayHours = readonly [open: string, close: string]
+/** Indice 0 = domingo ... 6 = sabado (como Date.getDay). null = cerrado. */
+export type WeekSchedule = readonly [DayHours | null, DayHours | null, DayHours | null, DayHours | null, DayHours | null, DayHours | null, DayHours | null]
+
 export interface LocalStaticData {
   key:       LocalKey
   title:     string
@@ -10,6 +15,10 @@ export interface LocalStaticData {
   facebook:  string
   instagram: string
   parking?:  string
+  /** Horario estructurado: fuente para "hoy" y "abierto ahora". Debe
+   *  coincidir con los textos de horario de los diccionarios y con el JSON-LD
+   *  de index.html. */
+  schedule:  WeekSchedule
 }
 
 export const LOCALES_STATIC: LocalStaticData[] = [
@@ -22,6 +31,8 @@ export const LOCALES_STATIC: LocalStaticData[] = [
     facebook:  "https://www.facebook.com/p/Le%C3%B1a-Quite%C3%B1a-San-Marcos-61561033751397/",
     instagram: "https://www.instagram.com/lenaquitena_sanmarcos/",
     parking:   "Contamos con parqueadero privado para clientes.",
+    //          dom               lun               mar               mie               jue               vie               sab
+    schedule: [["12:00", "19:00"], ["12:00", "21:00"], ["12:00", "21:00"], ["12:00", "21:00"], ["12:00", "21:00"], ["12:00", "21:00"], ["12:00", "21:00"]],
   },
   {
     key:       "la-ronda",
@@ -32,5 +43,7 @@ export const LOCALES_STATIC: LocalStaticData[] = [
     facebook:  "https://www.facebook.com/lenaquitenalaronda/",
     instagram: "https://www.instagram.com/lena_quitena/",
     parking:   "Parqueadero cercano en la Ronda / Zona de parqueo disponible.",
+    //          dom               lun               mar               mie               jue               vie               sab
+    schedule: [["13:30", "22:00"], ["13:30", "22:00"], ["13:30", "22:00"], ["13:30", "22:00"], ["13:30", "22:00"], ["13:30", "24:00"], ["13:30", "24:00"]],
   },
 ]

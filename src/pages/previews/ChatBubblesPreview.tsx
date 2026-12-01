@@ -37,6 +37,8 @@ const MESSAGES: ChatMessage[] = [
 const ChatBubblesPreview = () => {
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+        {/* Blinker solo la usan las previews: se carga aqui, no en index.html. */}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Blinker:wght@300;400;600;700&display=swap" precedence="default" />
       <div
         className="w-full max-w-md rounded-3xl overflow-hidden shadow-xl"
         style={{ background: '#ffffff' }}

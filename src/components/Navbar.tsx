@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { AnimatePresence } from "motion/react"
 import NAV_LINKS from "../assets/constants/Navlinks"
 import { LanguageDropdown }   from "./LanguageDropdown"
@@ -9,13 +9,18 @@ import { MobileActionBar }    from "./MobileActionBar"
 import { useLanguage }   from "@/context/LanguageContext"
 import { useCart }       from "@/context/CartContext"
 import { useRestaurant } from "@/context/RestaurantContext"
+import { logoNoBg } from "@/assets/logo"
 
 const Navbar = () => {
   const [scrolled,   setScrolled]   = useState(false)
   const [hidden,     setHidden]     = useState(false)
   const [menuOpen,   setMenuOpen]   = useState(false)
+  /* El drawer sigue montado mientras anima la salida: `menuOpen` pasa a false
+     al cerrar y `drawerMounted` cuando termina la transicion. */
+  const [drawerMounted, setDrawerMounted] = useState(false)
   const [activeHref, setActiveHref] = useState("")
   const [pastHero,   setPastHero]   = useState(false)
+  const hamburgerRef = useRef<HTMLButtonElement>(null)
 
   const [isReservationModalOpen, setIsReservationModalOpen] = useState(false)
   const [isOrderDrawerOpen,      setIsOrderDrawerOpen]      = useState(false)
@@ -34,10 +39,14 @@ const Navbar = () => {
   /* Scroll: shrink + hide/show */
   useEffect(() => {
     let lastY = window.scrollY
+    const desktop = window.matchMedia("(min-width: 1280px)")
     const onScroll = () => {
       const y = window.scrollY
       setScrolled(y > 60)
-      setHidden(y > 300 && y > lastY)
+      /* Auto-ocultar solo en desktop (xl). Por debajo, la barra mide ~60px y
+         la hamburguesa es la unica entrada al menu: si se escondiera al bajar,
+         abrir el menu exigiria subir antes. */
+      setHidden(desktop.matches && y > 300 && y > lastY)
       /* La barra de acciones movil entra cuando el hero (y sus botones) ya
          casi no se ve: antes duplicaria las mismas acciones en pantalla. */
       setPastHero(y > window.innerHeight * 0.75)
@@ -64,12 +73,6 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  /* Lock body scroll when mobile drawer open */
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : ""
-    return () => { document.body.style.overflow = "" }
-  }, [menuOpen])
-
   /* Visible solo fuera del hero y sin ninguna capa abierta encima. */
   const actionBarVisible = pastHero && !menuOpen && !isReservationModalOpen && !isOrderDrawerOpen
 
@@ -79,7 +82,12 @@ const Navbar = () => {
     document.documentElement.dataset.actionBar = actionBarVisible ? "on" : "off"
   }, [actionBarVisible])
 
-  const closeMenu = () => setMenuOpen(false)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+  const handleDrawerExited = useCallback(() => setDrawerMounted(false), [])
+  const toggleMenu = () => {
+    if (!menuOpen) setDrawerMounted(true)
+    setMenuOpen(!menuOpen)
+  }
 
   const scrollToMenu = () => {
     const section = document.getElementById("menu")
@@ -100,9 +108,14 @@ const Navbar = () => {
       <header className={`navbar-header${scrolled ? " navbar-header--scrolled" : ""}${hidden ? " navbar-header--hidden" : ""}`}>
         <div className="navbar-inner flex w-full items-center justify-between">
 
-          {/* Espaciador izquierdo: mantiene los links centrados ahora que la
-              marca no vive en la barra. */}
-          <div className="flex flex-1 items-center justify-start" />
+          {/* Espaciador izquierdo: mantiene los links centrados en desktop.
+              Por debajo de xl aloja la marca compacta, que vuelve al inicio
+              (ver .navbar-brand: solo aparece con la barra ya oscurecida). */}
+          <div className="flex flex-1 items-center justify-start">
+            <a href="#hero" className="navbar-brand" aria-label={t("brand.name")}>
+              <img src={logoNoBg} alt="" />
+            </a>
+          </div>
 
           {/* Desktop nav links */}
           <ul className="navbar-links flex items-center gap-6">
@@ -166,8 +179,9 @@ const Navbar = () => {
 
             {/* Hamburger */}
             <button
+              ref={hamburgerRef}
               className="navbar-hamburger"
-              onClick={() => setMenuOpen((o) => !o)}
+              onClick={toggleMenu}
               aria-label={menuOpen ? t("nav.mobile.close") : t("nav.mobile.open")}
               aria-expanded={menuOpen}
               aria-controls="mobile-drawer"
@@ -221,16 +235,20 @@ const Navbar = () => {
 
       {/* Drawer movil. Sin AnimatePresence: ya no hay animacion de salida que
           esperar, asi que se monta y se desmonta directo. */}
-      {menuOpen && (
+      {drawerMounted && (
         <MobileDrawer
+          open={menuOpen}
+          onExited={handleDrawerExited}
+          totalItems={totalItems}
           activeHref={activeHref}
           onClose={closeMenu}
           onOpenOrder={openOrderDrawer}
           onOpenReservation={() => setIsReservationModalOpen(true)}
+          returnFocusRef={hamburgerRef}
         />
       )}
 
-      {/* Barra de acciones movil (<1024px). En movil el navbar solo muestra
+      {/* Barra de acciones movil (<1280px). En movil el navbar solo muestra
           la hamburguesa y ademas se esconde al bajar: sin esta barra, reservar
           exigia subir, abrir el menu y tocar otra vez. */}
       <MobileActionBar

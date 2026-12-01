@@ -31,7 +31,7 @@ export function RestaurantTabs({
             key={key}
             type="button"
             onClick={() => onChange(key)}
-            className={`cursor-pointer text-sm md:text-base uppercase tracking-[0.4em] transition-all duration-200 pb-3 border-b-2 font-cinzel font-cinzel-medium ${
+            className={`cursor-pointer whitespace-nowrap text-sm md:text-base uppercase tracking-[0.2em] md:tracking-[0.4em] transition-all duration-200 pb-3 border-b-2 font-cinzel font-cinzel-medium ${
               tone === "dark"
                 ? active === key
                   ? "border-dorado text-crema"
@@ -58,7 +58,7 @@ export function RestaurantTabs({
           className="cursor-pointer flex flex-col items-center gap-2.5 transition-all duration-300"
         >
           <span
-            className="font-cinzel font-cinzel-medium text-xs md:text-sm uppercase tracking-[0.5em] transition-colors duration-300"
+            className="font-cinzel font-cinzel-medium whitespace-nowrap text-xs md:text-sm uppercase tracking-[0.25em] md:tracking-[0.5em] transition-colors duration-300"
             style={{ color: active === key ? palette.vino : `${palette.cafe}55` }}
           >
             {RESTAURANT_LABELS[key]}

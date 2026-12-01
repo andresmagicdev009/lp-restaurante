@@ -798,6 +798,10 @@ const Admin = () => {
         style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
         className="flex min-h-screen items-center justify-center bg-slate-50 p-6"
       >
+        {/* Inter solo la usa el panel: se carga aqui y no en index.html, asi
+            la landing no la descarga. React 19 sube el <link> al <head> y lo
+            deduplica entre las dos vistas. */}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" precedence="default" />
         <div className="w-full max-w-sm">
           <div className="mb-8 text-center">
             <img
@@ -904,6 +908,10 @@ const Admin = () => {
       style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
       className="grid min-h-screen grid-cols-1 bg-slate-50 md:grid-cols-[auto_1fr]"
     >
+      {/* Inter solo la usa el panel: se carga aqui y no en index.html, asi
+          la landing no la descarga. React 19 sube el <link> al <head> y lo
+          deduplica entre las dos vistas. */}
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" precedence="default" />
       {/* Toast */}
       {toast && (
         <div className="fixed bottom-5 right-5 z-50">

@@ -1,9 +1,10 @@
-import { useRef, useState, useEffect } from "react"
+import { useRef } from "react"
 import { useScroll, useTransform, motion } from "motion/react"
 import HeroVideo      from "./hero/HeroVideo"
 import HeroOverlay    from "./hero/Herooverlay"
 import HeroContent    from "./hero/HeroContent"
 import HeroScrollDown from "./hero/HeroScrollDown"
+import { useParallaxEnabled } from "@/hooks/useParallaxEnabled"
 
 /* El hero apila seis capas translucidas a pantalla completa: el video al 42%,
    cuatro overlays de degradado y el contenido. Mientras el parallax mueve la
@@ -12,26 +13,12 @@ import HeroScrollDown from "./hero/HeroScrollDown"
    scroll: justo el tramo hero -> Historia. Una vez fuera el hero, el trabajo
    desaparece y por eso Historia si va suave.
 
-   En equipos de sobremesa hay margen para pagarlo; en movil no. */
-const PARALLAX_QUERY = "(min-width: 1024px) and (pointer: fine)"
+   En equipos de sobremesa hay margen para pagarlo; en movil no
+   (ver useParallaxEnabled). */
 
 const Hero = () => {
   const ref = useRef<HTMLElement>(null)
-  const [parallax, setParallax] = useState(false)
-
-  useEffect(() => {
-    const mq = window.matchMedia(PARALLAX_QUERY)
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const sync = () => setParallax(mq.matches && !reduced.matches)
-
-    sync()
-    mq.addEventListener("change", sync)
-    reduced.addEventListener("change", sync)
-    return () => {
-      mq.removeEventListener("change", sync)
-      reduced.removeEventListener("change", sync)
-    }
-  }, [])
+  const parallax = useParallaxEnabled()
 
   const { scrollYProgress } = useScroll({
     target: ref,

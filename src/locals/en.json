@@ -98,6 +98,8 @@
   "locales.label.hours": "Hours",
   "locales.label.contact": "Contact",
   "locales.contact.unavailable": "Not available",
+  "locales.cta.directions": "Get directions",
+  "locales.cta.call": "Call",
   "reservas.section.label": "Reservations",
   "reservas.section.title": "Secure your table",
   "reservas.intro": "Book in advance and guarantee your experience in the taste of memory",

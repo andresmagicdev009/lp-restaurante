@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { canAnimateReveal } from "@/lib/reveal"
 
 interface UseRevealOptions {
   threshold?: number
@@ -17,9 +18,12 @@ export function useReveal<T extends Element = HTMLElement>({
   once = true,
 }: UseRevealOptions = {}) {
   const ref = useRef<T>(null)
-  const [inView, setInView] = useState(false)
+  /* Sin observer o con movimiento reducido arranca ya visible: el contenido
+     nunca depende de que una animacion llegue a dispararse. */
+  const [inView, setInView] = useState(!canAnimateReveal)
 
   useEffect(() => {
+    if (!canAnimateReveal) return
     const node = ref.current
     if (!node) return
 

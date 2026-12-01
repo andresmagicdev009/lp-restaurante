@@ -12,6 +12,7 @@ import { RESTAURANTS, formatPrice } from "@/data/menu.constants"
 import { SectionHeader }    from "@/components/ui/SectionHeader"
 import { AnimatedReveal }   from "@/components/ui/AnimatedReveal"
 import { RestaurantTabs }   from "@/components/ui/RestaurantTabs"
+import { canAnimateReveal } from "@/lib/reveal"
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") || "http://localhost:3001"
 
@@ -133,7 +134,7 @@ export default function Menu() {
             <motion.div
               className="flex items-center mb-24 border-b relative group px-4"
               style={{ borderColor: "rgba(31,12,9,0.08)" }}
-              initial={{ opacity: 0 }}
+              initial={canAnimateReveal ? { opacity: 0 } : false}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.2 }}
@@ -183,7 +184,7 @@ export default function Menu() {
                   <motion.div
                     key={item.name}
                     className="flex flex-col sm:flex-row gap-6 group items-start"
-                    initial={{ opacity: 0, y: 24 }}
+                    initial={canAnimateReveal ? { opacity: 0, y: 24 } : false}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-5%" }}
                     transition={{ duration: 0.6, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}

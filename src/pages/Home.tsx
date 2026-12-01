@@ -24,8 +24,8 @@ export default function Home() {
       <Footer />
       <FloatButtonWhatsApp
         message="¡Hola! Quiero más información sobre Leña Quiteña."
-        size={72}
-        iconSize={40}
+        size={56}
+        iconSize={28}
         pulse
       />
     </main>

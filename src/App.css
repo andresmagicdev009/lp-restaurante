@@ -7002,3 +7002,215 @@ html {
 .hero-scroll-down {
   bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
 }
+
+
+/* ════════════════════════════════════════════════════════════════════════
+   P0 MOBILE-FIRST
+   Base = movil. Las mejoras para pantallas grandes van en min-width.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Alto de la barra de acciones movil sin safe-area: 44px de boton + 2 x 8px
+   de padding. Lo comparten la barra, el flotante y el footer. */
+:root {
+  --action-bar-h: 60px;
+}
+
+/* ── Barra de acciones movil ── */
+.mobile-action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Bajo el navbar (50), el flotante (50), el drawer de pedidos (50) y el
+     modal de reservas (9999). */
+  z-index: 45;
+  display: grid;
+  /* WhatsApp (cuadrado) · Pedidos · Reservar (la mas ancha: accion principal) */
+  grid-template-columns: 44px 1fr 1.4fr;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom));
+  background: rgba(37, 15, 13, 0.96);
+  border-top: 1px solid rgba(139, 18, 27, 0.38);
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.4);
+
+  /* Oculta: fuera por abajo y sin foco. visibility espera a que termine la
+     salida para no cortar la transicion. */
+  transform: translateY(100%);
+  visibility: hidden;
+  transition: transform 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.mobile-action-bar[data-visible="true"] {
+  transform: translateY(0);
+  visibility: visible;
+  transition: transform 0.3s ease, visibility 0s;
+}
+
+.mobile-action-bar__btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-family: var(--font-cinzel);
+  font-size: var(--text-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-crema);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.mobile-action-bar__btn--primary {
+  background: var(--color-vino);
+  border: 1px solid rgba(201, 150, 63, 0.35);
+}
+
+.mobile-action-bar__btn--primary:active {
+  background: var(--color-vino-dark);
+}
+
+.mobile-action-bar__btn--outline {
+  background: transparent;
+  border: 1px solid rgba(245, 237, 216, 0.35);
+}
+
+.mobile-action-bar__btn--outline:active {
+  background: rgba(245, 237, 216, 0.08);
+}
+
+.mobile-action-bar__btn:focus-visible {
+  outline: 2px solid var(--color-dorado-claro);
+  outline-offset: 2px;
+}
+
+.mobile-action-bar__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.3rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--color-cafe);
+  background: var(--color-dorado-claro);
+}
+
+.mobile-action-bar__btn--whatsapp {
+  color: #25D366;
+  background: transparent;
+  border: 1px solid rgba(37, 211, 102, 0.45);
+}
+
+.mobile-action-bar__btn--whatsapp:active {
+  background: rgba(37, 211, 102, 0.12);
+}
+
+/* Con la barra visible, el flotante de WhatsApp cede su sitio al icono de la
+   barra: sale con un fundido y deja de recibir toques y foco. */
+.float-btn--whatsapp {
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
+}
+
+html[data-action-bar="on"] .float-btn--whatsapp {
+  opacity: 0;
+  transform: scale(0.85);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+}
+
+/* Hueco al final de la pagina para que la barra no tape el pie. */
+.site-footer {
+  padding-bottom: calc(1.5rem + var(--action-bar-h) + env(safe-area-inset-bottom));
+}
+
+/* Android estrecho (360px): "Hacer reserva" con 0.2em de tracking roza los
+   bordes de su celda. */
+@media (max-width: 379px) {
+  .mobile-action-bar__btn {
+    letter-spacing: 0.12em;
+  }
+}
+
+/* Desktop: el navbar ya muestra Pedidos y Reservas. */
+@media (min-width: 1024px) {
+  .mobile-action-bar {
+    display: none;
+  }
+
+  html[data-action-bar="on"] .float-btn--whatsapp {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .site-footer {
+    padding-bottom: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-action-bar,
+  .mobile-action-bar[data-visible="true"],
+  .float-btn--whatsapp,
+  html[data-action-bar="on"] .float-btn--whatsapp {
+    transition: none;
+  }
+}
+
+/* ── Locales: telefono y acciones ── */
+.locales-phone {
+  color: rgba(245, 237, 216, 0.85);
+  text-decoration: none;
+}
+
+.locales-phone:focus-visible,
+.locales-action:focus-visible {
+  outline: 2px solid var(--color-dorado-claro);
+  outline-offset: 3px;
+}
+
+.locales-action {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  font-family: var(--font-cinzel);
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.locales-action--primary {
+  color: var(--color-cafe);
+  background: #E8A557;
+  border: 1px solid #E8A557;
+}
+
+.locales-action--primary:hover {
+  background: var(--color-dorado-claro);
+  border-color: var(--color-dorado-claro);
+}
+
+.locales-action--outline {
+  color: var(--color-crema);
+  background: transparent;
+  border: 1px solid rgba(245, 237, 216, 0.4);
+}
+
+.locales-action--outline:hover {
+  border-color: var(--color-crema);
+  background: rgba(245, 237, 216, 0.08);
+}

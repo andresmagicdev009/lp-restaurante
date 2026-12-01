@@ -96,6 +96,8 @@
   "locales.label.hours": "Horarios",
   "locales.label.contact": "Contacto",
   "locales.contact.unavailable": "No disponible",
+  "locales.cta.directions": "Cómo llegar",
+  "locales.cta.call": "Llamar",
   "reservas.section.label": "Reservaciones",
   "reservas.section.title": "Asegura tu Mesa",
   "reservas.intro": "Reserva con anticipación y garantiza tu experiencia en el sabor de la memoria",

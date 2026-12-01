@@ -148,15 +148,43 @@ export default function Locales() {
           </div>
         </div>
 
-        {/* TELÉFONO */}
+        {/* TELÉFONO — enlace tel: para que en movil se pueda llamar con un
+            toque. El area tactil llega a 44px con el padding vertical. */}
         {activeLocal.phone && (
-          <div className="flex gap-3 items-center">
+          <a
+            href={`tel:${activeLocal.phone.replace(/[^\d+]/g, "")}`}
+            className="locales-phone flex gap-3 items-center -my-2.5 py-2.5"
+          >
             <Phone size={16} className="shrink-0" style={{ color: "#E8A557" }} />
-            <p className="text-sm" style={{ color: "rgba(245,237,216,0.75)" }}>
+            <span className="text-sm underline underline-offset-4 decoration-[rgba(232,165,87,0.4)]">
               {activeLocal.phone}
-            </p>
-          </div>
+            </span>
+          </a>
         )}
+
+        {/* ACCIONES — lo que se busca en esta seccion desde el movil: llegar
+            y llamar. "Como llegar" abre la ruta en Google Maps (en movil, la
+            app). Si el local no tiene telefono, el boton ocupa toda la fila. */}
+        <div className="flex gap-3">
+          <a
+            href={activeLocal.mapLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="locales-action locales-action--primary"
+          >
+            <MapPin size={16} aria-hidden="true" />
+            {t("locales.cta.directions")}
+          </a>
+          {activeLocal.phone && (
+            <a
+              href={`tel:${activeLocal.phone.replace(/[^\d+]/g, "")}`}
+              className="locales-action locales-action--outline"
+            >
+              <Phone size={16} aria-hidden="true" />
+              {t("locales.cta.call")}
+            </a>
+          )}
+        </div>
 
         {/* Footer */}
         <div className="flex items-center justify-between pt-3" style={{ borderTop: "1px solid rgba(232,165,87,0.15)" }}>

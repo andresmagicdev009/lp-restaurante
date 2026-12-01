@@ -4,6 +4,7 @@ import { useReveal }   from "@/hooks/useReveal"
 import { motion, useScroll, useTransform } from "motion/react"
 import { SectionHeader }  from "@/components/ui/SectionHeader"
 import { AnimatedCard }   from "@/components/ui/AnimatedCard"
+import { canAnimateReveal } from "@/lib/reveal"
 
 interface Testimonio {
   text:   string
@@ -42,7 +43,7 @@ export default function Resenas() {
         <motion.div
           className="mb-20"
           style={{ y: headerY }}
-          initial={{ opacity: 0, y: 28 }}
+          initial={canAnimateReveal ? { opacity: 0, y: 28 } : false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
@@ -76,9 +77,12 @@ export default function Resenas() {
               }}
               delay={i * 0.12}
             >
-              {/* Source badge — top right, estilo moodboard */}
-              <div className="absolute top-6 right-6 flex items-center gap-1.5">
-                
+              {/* Source badge — top right, estilo moodboard.
+                  Mobile-first: en el flujo, alineado a la derecha sobre el
+                  texto. En absoluto se montaba encima de la primera linea de
+                  la resena, porque en movil el padding (p-6) no le deja hueco.
+                  Desde md el padding es p-12 y ya cabe en la esquina. */}
+              <div className="flex items-center justify-end gap-1.5 mb-3 md:mb-0 md:absolute md:top-6 md:right-6">
                 <span className="text-2xs uppercase tracking-[0.2em]" style={{ color: "rgba(61,31,31,0.45)" }}>
                   {item.source}
                 </span>

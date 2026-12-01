@@ -5,6 +5,7 @@ import { LanguageDropdown }   from "./LanguageDropdown"
 import { ReservationModal }   from "./ReservationModal"
 import { OrderDrawer }        from "./OrderDrawer"
 import { MobileDrawer }       from "./MobileDrawer"
+import { MobileActionBar }    from "./MobileActionBar"
 import { useLanguage }   from "@/context/LanguageContext"
 import { useCart }       from "@/context/CartContext"
 import { useRestaurant } from "@/context/RestaurantContext"
@@ -14,6 +15,7 @@ const Navbar = () => {
   const [hidden,     setHidden]     = useState(false)
   const [menuOpen,   setMenuOpen]   = useState(false)
   const [activeHref, setActiveHref] = useState("")
+  const [pastHero,   setPastHero]   = useState(false)
 
   const [isReservationModalOpen, setIsReservationModalOpen] = useState(false)
   const [isOrderDrawerOpen,      setIsOrderDrawerOpen]      = useState(false)
@@ -36,6 +38,9 @@ const Navbar = () => {
       const y = window.scrollY
       setScrolled(y > 60)
       setHidden(y > 300 && y > lastY)
+      /* La barra de acciones movil entra cuando el hero (y sus botones) ya
+         casi no se ve: antes duplicaria las mismas acciones en pantalla. */
+      setPastHero(y > window.innerHeight * 0.75)
       lastY = y
     }
     window.addEventListener("scroll", onScroll, { passive: true })
@@ -64,6 +69,15 @@ const Navbar = () => {
     document.body.style.overflow = menuOpen ? "hidden" : ""
     return () => { document.body.style.overflow = "" }
   }, [menuOpen])
+
+  /* Visible solo fuera del hero y sin ninguna capa abierta encima. */
+  const actionBarVisible = pastHero && !menuOpen && !isReservationModalOpen && !isOrderDrawerOpen
+
+  /* El flotante de WhatsApp lee este atributo para subirse por encima de la
+     barra. Va en <html> porque el flotante vive fuera del Navbar. */
+  useEffect(() => {
+    document.documentElement.dataset.actionBar = actionBarVisible ? "on" : "off"
+  }, [actionBarVisible])
 
   const closeMenu = () => setMenuOpen(false)
 
@@ -215,6 +229,16 @@ const Navbar = () => {
           onOpenReservation={() => setIsReservationModalOpen(true)}
         />
       )}
+
+      {/* Barra de acciones movil (<1024px). En movil el navbar solo muestra
+          la hamburguesa y ademas se esconde al bajar: sin esta barra, reservar
+          exigia subir, abrir el menu y tocar otra vez. */}
+      <MobileActionBar
+        visible={actionBarVisible}
+        totalItems={totalItems}
+        onOpenOrder={openOrderDrawer}
+        onOpenReservation={() => setIsReservationModalOpen(true)}
+      />
 
       {/* Order drawer with AnimatePresence */}
       <AnimatePresence>

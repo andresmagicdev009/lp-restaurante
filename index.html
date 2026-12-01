@@ -22,7 +22,7 @@
     <meta property="og:url" content="https://YOUR_DOMAIN.com" />
     <meta property="og:title" content="Leña Quiteña | Restaurante Tradicional · Centro Histórico · Quito" />
     <meta property="og:description" content="Restaurante de cocina ecuatoriana tradicional con dos locales en el Centro Histórico de Quito. El sabor de la memoria, cocinado a leña." />
-    <meta property="og:image" content="https://YOUR_DOMAIN.com/images/le%C3%B1a-quitena-laronda.webp" />
+    <meta property="og:image" content="https://YOUR_DOMAIN.com/images/lena-quitena-laronda.webp" />
     <meta property="og:locale" content="es_EC" />
     <meta property="og:site_name" content="Leña Quiteña" />
 
@@ -31,7 +31,7 @@
     <meta name="twitter:url" content="https://YOUR_DOMAIN.com" />
     <meta name="twitter:title" content="Leña Quiteña | Restaurante Tradicional · Centro Histórico · Quito" />
     <meta name="twitter:description" content="Restaurante de cocina ecuatoriana tradicional con dos locales en el Centro Histórico de Quito. El sabor de la memoria, cocinado a leña." />
-    <meta name="twitter:image" content="https://YOUR_DOMAIN.com/images/le%C3%B1a-quitena-laronda.webp" />
+    <meta name="twitter:image" content="https://YOUR_DOMAIN.com/images/lena-quitena-laronda.webp" />
 
     <!-- Geo Tags -->
     <meta name="geo.region" content="EC-P" />
@@ -49,7 +49,7 @@
           "name": "Leña Quiteña San Marcos",
           "description": "Restaurante de cocina ecuatoriana tradicional en el Barrio San Marcos, Centro Histórico de Quito. Recetas de las abuelas quiteñas, cocinadas a leña.",
           "url": "https://YOUR_DOMAIN.com",
-          "image": "https://YOUR_DOMAIN.com/images/lena-quitena-sanmarcos.jpg",
+          "image": "https://YOUR_DOMAIN.com/images/lena-quitena-sanmarcos.webp",
           "servesCuisine": ["Ecuatoriana", "Tradicional", "Cocina a Leña"],
           "priceRange": "$$",
           "telephone": "+593987579515",
@@ -87,7 +87,7 @@
           "name": "Leña Quiteña La Ronda",
           "description": "Restaurante de cocina ecuatoriana tradicional en La Ronda, la calle más emblemática del Centro Histórico de Quito. Cocina a leña entre balcones floridos y adoquines centenarios.",
           "url": "https://YOUR_DOMAIN.com",
-          "image": "https://YOUR_DOMAIN.com/images/le%C3%B1a-quitena-laronda.webp",
+          "image": "https://YOUR_DOMAIN.com/images/lena-quitena-laronda.webp",
           "servesCuisine": ["Ecuatoriana", "Tradicional", "Cocina a Leña"],
           "priceRange": "$$",
           "address": {
@@ -116,6 +116,10 @@
       ]
     }
     </script>
+
+    <!-- Poster del video del hero: es lo primero que se ve, asi que se pide
+         antes de que React monte el <video>. -->
+    <link rel="preload" as="image" href="/images/hero-poster.webp" type="image/webp" fetchpriority="high" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

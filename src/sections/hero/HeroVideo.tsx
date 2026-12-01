@@ -39,7 +39,12 @@ const HeroVideo = () => {
       muted
       playsInline
       aria-hidden="true"
-      poster=""
+      /* Primer fotograma del propio video (1280x720, ~32 KB): mientras el mp4
+         carga se ve la misma escena con la que arranca, sin pantallazo negro
+         ni salto al empezar. Vive en public/ para poder precargarlo desde
+         index.html con una ruta fija. */
+      poster="/images/hero-poster.webp"
+      preload="auto"
     >
       <source src={heroVideo} type="video/mp4" />
     </video>

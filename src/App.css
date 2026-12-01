@@ -1924,6 +1924,68 @@ html {
 
 }
 
+/* ── Hero: botones de accion ──
+   Mas grandes que .btn-primary/.btn-outline base (2xs): en la primera
+   pantalla tienen que leerse como la accion principal, no como un enlace
+   mas. min-height 48px = objetivo tactil comodo en movil. */
+.hero-cta-group--hero {
+  justify-content: flex-start;
+  margin-top: clamp(1.5rem, 4.5vh, 3rem);
+  gap: clamp(0.75rem, 1.2vw, 1.25rem);
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.95rem clamp(1.5rem, 2.4vw, 2.5rem);
+  font-size: clamp(var(--text-xs), 0.9vw, var(--text-sm));
+  letter-spacing: 0.24em;
+  white-space: nowrap;
+}
+
+/* Sobre el video el contorno a 30% se perdia: un poco mas de borde y un velo
+   oscuro detras para que el texto no dependa del frame que toque. */
+.hero-cta.btn-outline {
+  border-color: rgba(245, 237, 216, 0.55);
+  background: rgba(28, 10, 0, 0.25);
+}
+
+.hero-cta.btn-outline:hover {
+  border-color: var(--color-crema);
+  background: rgba(245, 237, 216, 0.1);
+}
+
+.hero-cta:focus-visible {
+  outline: 2px solid var(--color-dorado-claro);
+  outline-offset: 3px;
+}
+
+/* En una columna (<=900px) la marca se centra; los botones la siguen. */
+@media (max-width: 900px) {
+  .hero-cta-group--hero {
+    justify-content: center;
+  }
+}
+
+/* Movil estrecho: apilados y a todo el ancho, Reservar arriba. */
+@media (max-width: 480px) {
+  .hero-cta-group--hero {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 320px;
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cta:hover {
+    transform: none;
+  }
+}
+
 
 
 .btn-ghost {

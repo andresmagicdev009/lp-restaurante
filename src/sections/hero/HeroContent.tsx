@@ -31,6 +31,26 @@ const HeroContent = () => {
             </p>
           </div>
 
+          {/* Bloque — Acciones. Reservar es la accion principal y va primero;
+              el modal vive en el Navbar, asi que se abre con el mismo evento
+              que ya usa el ChatBot. "Ver menu" es un ancla normal: funciona
+              sin JS y Lenis la anima igual que el resto de enlaces internos. */}
+          <div
+            className="hero-cta-group hero-cta-group--hero"
+            style={{ animationDelay: "0.7s" }}
+          >
+            <button
+              type="button"
+              className="btn-primary hero-cta"
+              onClick={() => window.dispatchEvent(new CustomEvent("open-reservation-modal"))}
+            >
+              {t("hero.cta.reserve")}
+            </button>
+            <a href="#menu" className="btn-outline hero-cta">
+              {t("hero.cta.menu")}
+            </a>
+          </div>
+
         </div>
 
         {/* ── Columna derecha: libre por ahora ── */}

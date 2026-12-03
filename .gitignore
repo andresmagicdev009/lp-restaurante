@@ -52,3 +52,9 @@ prompt-improve-uiux.txt
 
 # Build del backend
 dist-server
+
+# Fotos del menu inicial (las carga el servidor en una base nueva)
+!prisma/seed/uploads/
+
+# Respaldo local de imagenes (duplicado de public/images, no se publica)
+public/images.zip

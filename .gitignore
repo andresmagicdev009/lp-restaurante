@@ -49,3 +49,6 @@ src/.git_disabled/
 
 # Temp / scratch files
 prompt-improve-uiux.txt
+
+# Build del backend
+dist-server

@@ -6,8 +6,13 @@ import path from 'path';
 import fs from 'fs';
 import { PrismaClient } from '@prisma/client';
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
+import { requireAdmin, isValidAdminPassword, rateLimit } from './auth';
+import { seedIfEmpty } from './seed';
 
 const app = express();
+// Detras del proxy de Render: sin esto req.ip seria la IP del proxy y el
+// limite de peticiones bloquearia a todos los clientes a la vez.
+app.set('trust proxy', 1);
 const port = Number(process.env.PORT || 3001);
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
@@ -38,7 +43,21 @@ app.use(cors({
   methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
+
+// ── Admin login ──
+// Solo responde si la clave es correcta; el panel la guarda en la sesion del
+// navegador y la envia en cada peticion protegida.
+const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: 'Demasiados intentos. Espera 15 minutos.' });
+app.post('/api/admin/login', loginLimiter, (req, res) => {
+  if (!process.env.ADMIN_PASSWORD) {
+    return res.status(503).json({ error: 'Panel deshabilitado: falta configurar ADMIN_PASSWORD en el servidor' });
+  }
+  if (!isValidAdminPassword(req.body?.password)) {
+    return res.status(401).json({ error: 'Contraseña incorrecta' });
+  }
+  res.json({ ok: true });
+});
 
 /* La raiz no sirve nada: sin esta ruta, un health check contra `/` recibe un
    404 y puede interpretarse como servicio caido. */
@@ -83,7 +102,7 @@ const isValidReservationStatus = (value: string): value is ReservationStatus =>
 // ==================== ENDPOINTS ====================
 
 // Image upload
-app.post('/api/upload', upload.single('image'), (req, res) => {
+app.post('/api/upload', requireAdmin, upload.single('image'), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No se envio ninguna imagen' });
   }
@@ -109,7 +128,7 @@ app.get('/api/menu', async (req, res) => {
   }
 });
 
-app.post('/api/menu', async (req, res) => {
+app.post('/api/menu', requireAdmin, async (req, res) => {
   try {
     const { restaurant, categories: newMenu } = req.body ?? {};
 
@@ -167,11 +186,11 @@ app.post('/api/menu', async (req, res) => {
 
   } catch (error: any) {
     console.error("❌ ERROR:", error.message);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Error al guardar el menú' });
   }
 });
 
-app.get('/api/reservations', async (_req, res) => {
+app.get('/api/reservations', requireAdmin, async (_req, res) => {
   try {
     const reservations = await prisma.reservation.findMany({
       orderBy: { createdAt: 'desc' },
@@ -183,7 +202,12 @@ app.get('/api/reservations', async (_req, res) => {
   }
 });
 
-app.post('/api/reservations', async (req, res) => {
+// Publica (la usan el formulario y el chatbot), con limite por IP contra spam.
+const reservationLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 10, message: 'Demasiadas reservas seguidas. Intenta más tarde o escríbenos por WhatsApp.' });
+const MAX_FIELD = 200;
+const MAX_NOTES = 2000;
+
+app.post('/api/reservations', reservationLimiter, async (req, res) => {
   try {
     const { locale, date, time, guests, name, phone, notes, source } = req.body ?? {};
 
@@ -191,6 +215,11 @@ app.post('/api/reservations', async (req, res) => {
       return res.status(400).json({
         error: 'Campos requeridos: locale, date, time, guests, name, phone',
       });
+    }
+    const tooLong = [locale, date, time, guests, name, phone, source].some(v => v != null && String(v).length > MAX_FIELD)
+      || (notes != null && String(notes).length > MAX_NOTES);
+    if (tooLong) {
+      return res.status(400).json({ error: 'Algún campo es demasiado largo' });
     }
 
     const reservation = await prisma.reservation.create({
@@ -214,7 +243,7 @@ app.post('/api/reservations', async (req, res) => {
   }
 });
 
-app.patch('/api/reservations/:id/status', async (req, res) => {
+app.patch('/api/reservations/:id/status', requireAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
     const { status } = req.body ?? {};
@@ -239,6 +268,10 @@ app.patch('/api/reservations/:id/status', async (req, res) => {
   }
 });
 
-app.listen(port, '0.0.0.0', () => {
-  console.log(`🚀 Servidor corriendo en puerto ${port}`);
-});
+seedIfEmpty(prisma, uploadsDir)
+  .catch((error) => console.error('Error al cargar el menu inicial:', error))
+  .finally(() => {
+    app.listen(port, '0.0.0.0', () => {
+      console.log(`🚀 Servidor corriendo en puerto ${port}`);
+    });
+  });

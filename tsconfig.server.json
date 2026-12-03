@@ -4,7 +4,7 @@
     "module": "CommonJS",
     "target": "ES2022",
     "moduleResolution": "node",
-    "outDir": "dist",
+    "outDir": "dist-server",
     "noEmit": false,
     "esModuleInterop": true,
     "skipLibCheck": true

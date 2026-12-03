@@ -25,6 +25,11 @@ export function nowInQuito(date = new Date()): { weekday: number; minutes: numbe
   }
 }
 
+/** Fecha de hoy en Quito como "YYYY-MM-DD" (el formato de <input type="date">). */
+export function todayInQuitoISO(date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(date)
+}
+
 export function todayHours(schedule: WeekSchedule, date = new Date()): DayHours | null {
   return schedule[nowInQuito(date).weekday]
 }
